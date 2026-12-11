@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="新潟県30市町村の公共Wi-Fiを探せる地図。初期表示は新発田市。">
+<meta name="theme-color" content="#123732">
+<title>新潟 Free Wi-Fi マップ</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="vendor/leaflet.js"></script>
+<link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
+<script defer src="vendor/markercluster/leaflet.markercluster.js"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="masthead">
+  <div class="brand">
+    <div class="stamp" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M4 11a18 18 0 0 1 24 0M8 16a12 12 0 0 1 16 0m-12 5a6 6 0 0 1 8 0"/><circle cx="16" cy="26" r="1" fill="currentColor"/></svg></div>
+    <div><p class="eyebrow">NIIGATA / PUBLIC NETWORK</p><h1>新潟 <span>Free Wi-Fi</span> マップ</h1></div>
+  </div>
+  <p class="lede">新発田から県内全域へ。公共Wi-Fiを地図と施設名から探す。</p>
+</header>
+<main class="workspace">
+<section class="controls" aria-label="施設を探す">
+  <div class="scope"><label for="scope">表示エリア</label><select id="scope" disabled><option value="新発田市">新発田市</option></select></div>
+  <label class="sr" for="query">施設名・住所で検索</label>
+  <input id="query" type="search" placeholder="施設名・住所で検索" autocomplete="off" disabled>
+  <button id="locate" type="button" disabled>現在地から探す</button>
+  <button id="reset" type="button" disabled>全体を見る</button>
+  <p id="status" role="status">施設データを読み込み中…</p>
+</section>
+<section class="map-panel" aria-label="設置施設の地図">
+  <div class="panel-label" aria-hidden="true"><span>01 / NIIGATA GRID</span><span id="mapScope">新発田市</span></div>
+  <div id="map" aria-label="新潟県のWi-Fi設置施設。施設一覧からも選択できます"></div>
+  <p id="tiles-warning" class="tile-warning" hidden>背景地図を読み込めません。施設一覧は使えます。</p>
+</section>
+<aside class="results" aria-labelledby="results-heading">
+  <div class="results-head"><div><p class="eyebrow">02 / ACCESS POINTS</p><h2 id="results-heading">設置施設</h2><p id="mode">読込中</p></div><span id="total" aria-hidden="true">··</span><p id="count" class="sr" aria-live="polite"></p></div>
+  <div id="details" class="details" hidden></div>
+  <ul id="facilities"></ul>
+</aside>
+<section class="footnote" aria-label="出典と利用案内">
+  <p><strong id="dataDate">掲載データ</strong>。現在の稼働状況や利用時間を示すものではありません。</p>
+  <p>このアプリは次のデータを加工して利用しています：<a href="https://www.pref.niigata.lg.jp/sec/ict/1356846452997.html">「県内公共施設での公衆無線LANサービス提供状況」新潟県</a>、<a href="https://www.city.shibata.lg.jp/machidukuri/opendata/1024525.html">「Shibata City Free Wi-Fi」新発田市</a>（<a href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、表示用に加工） · <a href="https://www.city.shibata.lg.jp/machidukuri/joho/joho/1026357.html">新発田市の接続方法</a></p>
+</section>
+</main>
+<noscript><p>地図を表示するにはJavaScriptを有効にしてください。<a href="https://www.city.shibata.lg.jp/machidukuri/opendata/1024525.html">施設の元データはこちら</a>。</p></noscript>
+</body>
+</html>
