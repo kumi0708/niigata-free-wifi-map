@@ -1,37 +1,68 @@
 # 新潟 Free Wi-Fi マップ
 
-新潟県30市町村の公共Wi-Fiを地図と一覧で探せる非公式Webアプリ。初期表示は新発田市。690件の掲載情報のうち、座標の有効な682件を地図に表示。新発田市は2024年8月1日基準、その他は県の2022年3月31日基準。稼働・営業時間はリアルタイムに確認していません。
+**[地図を開く（GitHub Pages）](https://kumi0708.github.io/niigata-free-wifi-map/)** ｜ [English README](README.en.md)
 
-- 県全体または市町村別に切り替え。縮尺に応じて近接ピンを集約
-- 施設名・住所・SSIDで検索。ピンか一覧を選ぶと住所・SSID・電話・経路リンクを表示
-- 「現在地から探す」は任意。許可した場合だけブラウザ内で直線距離を計算し、位置情報の送信・保存は行いません（地図配信元には表示タイルのリクエストが送られます）
-- PC・スマホ向けの静的構成。背景タイルの取得に失敗しても施設一覧を利用できます
+新発田を起点に、**新潟県内30市町村の公共Wi-Fi設置施設**を地図で探せる非公式Webアプリです。出先で使えるWi-Fiの候補を、施設名だけでなく住所・SSID・現在地から探せます。アプリのインストールやアカウント登録は不要です。
 
-## 起動
+<p align="center"><img src="docs/images/pc.webp" alt="PC画面。新潟県全体モードの地図と市町村名を含む施設一覧" width="820"></p>
 
-Python 3 があれば、リポジトリ直下で以下を実行してください。外部npm依存のインストールは不要です。
+## できること
+
+| やりたいこと | 操作 |
+| --- | --- |
+| 新発田のWi-Fiを探す | 開いた直後は **新発田市** を表示。ピンか施設一覧を選択 |
+| 別の市町村や県全体を見たい | 上部の **表示エリア** で市町村または **新潟県全体** を選択。近接するピンは件数付きでまとめて表示 |
+| 目的の施設をすぐに見つけたい | 検索欄に施設名・住所・SSIDを入力。例：`イクネス` や `諏訪町` |
+| 近い場所を知りたい | **現在地から探す** を押して位置情報の利用を許可。選択中の地域内で **直線距離の近い順** に表示 |
+| 住所や接続先を確認したい | 施設を選択すると住所・SSID・データ出典を確認可能。**経路を開く** で Google マップへ |
+
+<p align="center"><img src="docs/images/mobile.webp" alt="スマホ画面。新発田市でイクネスしばたを検索し、地図上で住所とSSIDを表示" width="300"></p>
+
+PCでは地図の横に一覧、スマホでは地図の下に一覧が表示されます。背景地図を読み込めない場合も、検索と施設一覧は利用できます。
+
+## 収録範囲と注意点
+
+**690件**を収録し、座標のある**682件**を地図に表示します。座標がない、または県内の範囲外と判定した8件は、誤った場所にピンを出さず一覧に残しています。民間店舗を含む県内すべてのフリーWi-Fiを網羅するものではありません。
+
+| 範囲 | データ基準日 | 出典 |
+| --- | --- | --- |
+| 新発田市 | 2024年8月1日 | [「Shibata City Free Wi-Fi」新発田市](https://www.city.shibata.lg.jp/machidukuri/opendata/1024525.html) |
+| その他29市町村 | 2022年3月31日 | [「県内公共施設での公衆無線LANサービス提供状況」新潟県](https://www.pref.niigata.lg.jp/sec/ict/1356846452997.html) |
+
+現在の稼働状況・営業時間・接続条件はリアルタイムではありません。利用前に施設で確認してください。[新発田市の接続案内](https://www.city.shibata.lg.jp/machidukuri/joho/joho/1026357.html)。
+
+位置情報の利用は任意です。アプリは位置を保存せず、距離はブラウザ内で計算します。背景地図の読み込みや経路リンクの利用時は、各外部サービスにリクエストが送られます。
+
+## ローカルで起動
+
+HTML・CSS・JavaScriptとLeafletで作った静的アプリです。サーバー側の処理、APIキー、npmでの依存関係のインストールは不要です。
 
 ```sh
+git clone https://github.com/kumi0708/niigata-free-wifi-map.git
+cd niigata-free-wifi-map
 python3 -m http.server 8000
 ```
 
-ブラウザで http://localhost:8000/ を開きます。現在地機能にはHTTPSまたはlocalhostが必要です。公開する場合はGitHubの Settings → Pages で、公開可能なリポジトリの main ブランチ、ルートを選択できます。データ・ライブラリは相対パスです。
+ブラウザで `http://localhost:8000/` を開いてください。現在地機能にはHTTPSまたはlocalhostが必要です。
 
-## データ更新・テスト
+## データを更新する
 
-市のオープンデータから更新版CSVを取得して `data/source.csv` を入れ替え、基準日を明示してJSONを再生成します。
+1. 市の更新版CSVを `data/source.csv` に置き、実際の基準日を指定します。
+2. 県のCSVを入手し、県版の基準日を指定して統合します。同一の市町村・施設名・住所・SSIDの重複を除外し、新発田市分を市のデータで置き換えます。
+3. テストを実行します。
 
 ```sh
-python3 scripts/import_csv.py data/source.csv --date YYYY-MM-DD
-curl --fail --location https://www.pref.niigata.lg.jp/uploaded/attachment/379607.csv -o /tmp/niigata-wifi.csv
+# 現在収録している版を再生成する例。更新時はCSVと日付を差し替える。
+python3 scripts/import_csv.py data/source.csv --date 2024-08-01
+curl -fL https://www.pref.niigata.lg.jp/uploaded/attachment/379607.csv -o /tmp/niigata-wifi.csv
 python3 scripts/import_prefecture.py /tmp/niigata-wifi.csv --date 2022-03-31
 node --test
 ```
 
-## 出典
+- `index.html` / `app.js` / `style.css`: 画面と検索・地図の操作
+- `data/niigata.json`: 画面で利用する統合済みデータ
+- `scripts/` / `test/`: データ変換と検証
 
-- [新発田市オープンデータ](https://www.city.shibata.lg.jp/machidukuri/opendata/1024525.html)「Shibata City Free Wi-Fi（令和6年8月1日時点）」：[原CSV](https://www.city.shibata.lg.jp/_res/projects/default_project/_page_/001/024/525/wifi_list_r060801.csv)。[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)。アプリ用に項目を抽出しJSONへ加工。
-- [「県内公共施設での公衆無線LANサービス提供状況」新潟県](https://www.pref.niigata.lg.jp/sec/ict/1356846452997.html)（2022年3月31日基準、[利用規約](https://www.pref.niigata.lg.jp/site/userguide/od-kiyaku.html)、[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)）。市町村名・施設情報を抽出し、空行・重複を除外。新発田市分は市の新しいデータで置換。県内の範囲外または欠損の座標は地図に載せず一覧に残しています。
-- 背景地図：[国土地理院の淡色地図](https://maps.gsi.go.jp/development/ichiran.html)。
-- 地図ライブラリ：[Leaflet 1.9.4](https://leafletjs.com/)（ライセンスは `vendor/LICENSE-Leaflet.txt`）。近接ピンの集約：[Leaflet.markercluster 1.5.3](https://github.com/Leaflet/Leaflet.markercluster)（MIT、`vendor/markercluster/LICENSE.txt`）。
-- 画面設計：[anime-design-skills / evangelion-console-design](https://github.com/TakuroFukamizu/anime-design-skills)。地図を主図、件数と検索状態を計器として構成。公式ロゴや作品素材は未使用。
+## クレジット
+
+新発田市・新潟県の上記データを [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja) に基づいて加工しています。[新潟県オープンデータ利用規約](https://www.pref.niigata.lg.jp/site/userguide/od-kiyaku.html)。背景地図は[国土地理院の淡色地図](https://maps.gsi.go.jp/development/ichiran.html)。地図表示は [Leaflet](https://leafletjs.com/) と [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster) を利用。各ライセンスは `vendor/` に同梱しています。UI設計は [evangelion-console-design](https://github.com/TakuroFukamizu/anime-design-skills) を参照し、公式ロゴや作品の画像は使用していません。

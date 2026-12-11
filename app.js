@@ -10,7 +10,7 @@ const inScope = (r) => scope.value === 'all' || r.city === scope.value;
 const scopeName = () => scope.value === 'all' ? '新潟県全体' : scope.value;
 const fmtDate=(source)=>source.date.replace(/-/g,'/');
 
-const icon = (selected)=>L.divIcon({className:'pin'+(selected?' selected':''),html:'<div class="wifi-marker">'+svg+'</div>',iconSize:[30,33],iconAnchor:[15,32],popupAnchor:[0,-33]});
+const icon = (selected)=>L.divIcon({className:'pin'+(selected?' selected':''),html:'<div class="wifi-marker">'+svg+'</div>',iconSize:[30,33],iconAnchor:[15,32],popupAnchor:[0,-19]});
 const node=(tag, value, css)=>{const el=document.createElement(tag);el.textContent=value;if(css) el.className=css;return el;};
 function status(message){$('status').textContent=message;}
 function setMode(label){$('mode').textContent=label;}
@@ -23,15 +23,15 @@ function mapLink(r){
 function card(r, popup=false){
  const out=document.createElement('div');
  out.append(node(popup?'strong':'h3',r.name),node('p',r.address,'meta'),node('p','SSID: '+(r.ssid||'記載なし'),'meta'));
- if(r.phone){
+ if(!popup && r.phone){
    const phone=node('a',r.phone); const digits=r.phone.replace(/\D/g,'');
    if(digits){phone.href='tel:'+digits; const p=node('p','電話: ','meta');p.append(phone);out.append(p);}
  }
- if(r.notes) out.append(node('p',r.notes,'meta'));
+ if(!popup && r.notes) out.append(node('p',r.notes,'meta'));
  if(position && hasPoint(r)) out.append(node('p','現在地から直線 約'+distanceLabel(r),'meta'));
  if(!hasPoint(r)) out.append(node('p','有効な座標がないため地図には表示していません。','meta'));
  const source=sources[r.source];
- if(source){const link=node('a',source.name+' / '+fmtDate(source));link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';const p=node('p','出典：','meta');p.append(link);out.append(p);}
+ if(!popup && source){const link=node('a',source.name+' / '+fmtDate(source));link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';const p=node('p','出典：','meta');p.append(link);out.append(p);}
  out.append(mapLink(r));return out;
 }
 function fit(rows){
@@ -76,7 +76,7 @@ function render(zoom=false){
    button.addEventListener('click',()=>select(r,true));li.append(button);list.append(li);
    if(group && hasPoint(r)){
     const marker=L.marker(point(r),{icon:icon(chosen===r.id),title:r.name,alt:r.name,riseOnHover:true,keyboard:true});
-    marker.bindPopup(()=>card(r,true));marker.addTo(group);
+    marker.bindPopup(()=>card(r,true),{maxWidth:250,autoPanPaddingTopLeft:[42,12],autoPanPaddingBottomRight:[12,12]});marker.addTo(group);
     const applyLabel=()=>marker.getElement()?.setAttribute('aria-label',r.name);
     marker.on('add',applyLabel);applyLabel();
     marker.on('click',()=>select(r,false));markers.set(r.id,marker);

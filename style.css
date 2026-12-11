@@ -53,3 +53,5 @@ h2{font-family:var(--serif);font-weight:900;font-size:1.4rem;line-height:1.12;ma
 #total{letter-spacing:-.06em}
 .cluster-count{width:38px;height:38px;display:grid;place-items:center;background:#22170e;color:#ffba72;border:2px solid #ff9b42;box-shadow:0 0 0 2px #1e160c77;font:800 .9rem var(--mono);border-radius:50%}
 @media(max-width:720px){.scope{flex:1 0 100%}.scope select{flex:1;max-width:none}.controls input{flex:1 0 100%}}
+
+.leaflet-popup-content a{color:var(--scan)}
